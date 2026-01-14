@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+crewai
+crewai-tools
+python-dotenv
+litellm
+python-multipart

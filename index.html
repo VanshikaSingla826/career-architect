@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Career Architect AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(to bottom, #fff1f2, #fce7f3); font-family: 'Segoe UI', sans-serif; overflow-x: hidden; }
+        .sakura-box { background: rgba(255, 255, 255, 0.98); border: 1px solid #e5e7eb; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); border-radius: 0.75rem; }
+        .sakura-btn { background: linear-gradient(135deg, #be185d, #9d174d); color: white; transition: all 0.3s ease; }
+        .sakura-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(157, 23, 77, 0.4); }
+        .download-btn { background: linear-gradient(135deg, #4f46e5, #4338ca); color: white; }
+        .download-btn:hover { box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4); transform: translateY(-2px); }
+        .petal { position: fixed; background: #fbcfe8; border-radius: 100% 0 100% 0; animation: fall linear infinite; z-index: -1; opacity: 0.6; }
+        @keyframes fall { to { transform: translateY(100vh) rotate(360deg); } }
+    </style>
+</head>
+<body class="p-8 min-h-screen flex flex-col items-center">
+    
+    <div id="petals"></div>
+
+    <div class="w-full max-w-6xl mb-6 flex items-center justify-between">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-800"><i class="fa-solid fa-briefcase text-pink-700"></i> Career Architect</h1>
+            <p class="text-gray-600 mt-1">Multi-Agent Strategic Planning System</p>
+        </div>
+        <div class="bg-white/80 px-4 py-2 rounded-lg text-sm font-mono text-pink-800 border border-pink-100">
+            <i class="fa-solid fa-robot"></i> Model: Llama-3.3-70B
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-6xl">
+        <div class="sakura-box p-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-6 border-b pb-2">Candidate Profile</h2>
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Target Role</label>
+                    <input id="role" class="w-full p-3 bg-gray-50 border border-gray-200 rounded focus:border-pink-500 outline-none" placeholder="e.g. Senior Backend Engineer" value="React Developer">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Location</label>
+                        <input id="loc" class="w-full p-3 bg-gray-50 border border-gray-200 rounded focus:border-pink-500 outline-none" placeholder="e.g. Remote" value="Remote">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Experience</label>
+                        <input id="exp" class="w-full p-3 bg-gray-50 border border-gray-200 rounded focus:border-pink-500 outline-none" placeholder="e.g. 5 Years" value="3 Years">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Core Competencies</label>
+                    <input id="keys" class="w-full p-3 bg-gray-50 border border-gray-200 rounded focus:border-pink-500 outline-none" placeholder="e.g. Python, AWS, System Design" value="Python, React">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Current Resume Summary</label>
+                    <textarea id="resume" class="w-full p-3 bg-gray-50 border border-gray-200 rounded h-32 focus:border-pink-500 outline-none" placeholder="Paste your resume summary here...">Java developer with 3 years of experience looking to switch to Frontend.</textarea>
+                </div>
+                <button onclick="run()" id="btn" class="sakura-btn w-full p-4 rounded font-bold text-lg tracking-wide uppercase shadow-lg">Generate Career Strategy</button>
+            </div>
+        </div>
+
+        <div class="sakura-box p-8 h-[700px] flex flex-col relative">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h2 class="text-xl font-bold text-gray-800">Strategic Output</h2>
+                <div class="flex gap-2">
+                    <span id="statusBadge" class="hidden text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">Processing</span>
+                    <button onclick="downloadResume()" id="dlBtn" class="hidden download-btn px-3 py-1 rounded text-sm font-bold shadow-sm"><i class="fa-solid fa-download"></i> Download Resume</button>
+                </div>
+            </div>
+            <div id="output" class="flex-1 overflow-y-auto whitespace-pre-wrap text-sm text-gray-700 font-mono bg-gray-50 p-4 rounded border border-gray-100 leading-relaxed">
+System Ready.
+Waiting for inputs...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let fullReportData = "";
+
+        // Subtle Petal Animation
+        setInterval(() => {
+            const p = document.createElement('div');
+            p.classList.add('petal');
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.width = Math.random() * 10 + 5 + 'px';
+            p.style.height = p.style.width;
+            p.style.animationDuration = Math.random() * 5 + 5 + 's';
+            document.getElementById('petals').appendChild(p);
+            setTimeout(() => p.remove(), 10000);
+        }, 800);
+
+        async function run() {
+            const btn = document.getElementById('btn');
+            const out = document.getElementById('output');
+            const badge = document.getElementById('statusBadge');
+            const dlBtn = document.getElementById('dlBtn');
+            
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Processing...';
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+            badge.classList.remove('hidden');
+            dlBtn.classList.add('hidden');
+            badge.innerText = "Agents Running";
+            
+            out.innerHTML = `
+<div class="space-y-2 text-gray-500 animate-pulse">
+    <p>> Agent 1: Researching Top Jobs & Requirements...</p>
+    <p>> Agent 2: Designing Portfolio Project...</p>
+    <p>> Agent 3: Building Full Model Resume...</p>
+    <p>> Agent 4: Drafting Outreach...</p>
+    <p>> Agent 5: Preparing Interview Guide...</p>
+</div>`;
+
+            try {
+                // FIXED: URL is now relative for deployment
+                const res = await fetch('/search-jobs', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        role: document.getElementById('role').value,
+                        location: document.getElementById('loc').value,
+                        experience: document.getElementById('exp').value,
+                        keywords: document.getElementById('keys').value,
+                        resume_text: document.getElementById('resume').value
+                    })
+                });
+                
+                if (!res.ok) throw new Error("Server Error");
+                
+                const json = await res.json();
+                fullReportData = json.result || "";
+                
+                // Clean display (remove internal tags for viewing)
+                out.innerText = fullReportData.replace("[RESUME_START]", "").replace("[RESUME_END]", "");
+                
+                badge.className = "text-xs bg-green-100 text-green-800 px-2 py-1 rounded";
+                badge.innerText = "Complete";
+                
+                // Show download button if resume exists
+                if(fullReportData.includes("[RESUME_START]")) {
+                    dlBtn.classList.remove('hidden');
+                }
+
+            } catch(e) {
+                out.innerText = "❌ Execution Error: " + e.message;
+                badge.className = "text-xs bg-red-100 text-red-800 px-2 py-1 rounded";
+                badge.innerText = "Failed";
+            }
+            
+            btn.innerHTML = 'Generate Career Strategy';
+            btn.disabled = false;
+            btn.classList.remove('opacity-75', 'cursor-not-allowed');
+        }
+
+        function downloadResume() {
+            if(!fullReportData) return alert("No data to download.");
+            
+            // Extract Resume Section
+            const start = fullReportData.indexOf("[RESUME_START]");
+            const end = fullReportData.indexOf("[RESUME_END]");
+            
+            if(start === -1 || end === -1) return alert("Resume section not found.");
+            
+            const resumeText = fullReportData.substring(start + 14, end).trim();
+            
+            // Create Download
+            const blob = new Blob([resumeText], { type: "text/plain" });
+            const anchor = document.createElement("a");
+            anchor.href = URL.createObjectURL(blob);
+            anchor.download = "Optimized_Resume.txt";
+            anchor.click();
+        }
+    </script>
+</body>
+</html>
